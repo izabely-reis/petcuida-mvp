@@ -1,0 +1,47 @@
+{% extends "animais/base.html" %}
+{% block titulo %}Início{% endblock %}
+
+{% block conteudo %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h1 class="h3 mb-1">Olá, {{ user.first_name|default:user.get_username }}!</h1>
+    <p class="text-muted mb-0">Registre os cães acolhidos e gere o manual de cuidados para a adoção responsável.</p>
+  </div>
+  <a href="{% url 'animal_novo' %}" class="btn btn-petcuida">Cadastrar animal</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small">Animais cadastrados</div>
+      <div class="display-6">{{ total_animais }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small">Manuais gerados</div>
+      <div class="display-6">{{ total_gerados }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small">Gerações com erro</div>
+      <div class="display-6">{{ total_erros }}</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white secao-titulo">Últimos cadastros</div>
+  <ul class="list-group list-group-flush">
+    {% for animal in ultimos_animais %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <a href="{{ animal.get_absolute_url }}" class="text-decoration-none">{{ animal.nome }}</a>
+        <span class="text-muted small">{{ animal.get_porte_display }} &middot; {{ animal.idade }}</span>
+      </li>
+    {% empty %}
+      <li class="list-group-item text-muted">Nenhum animal cadastrado ainda.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "animais/base.html" %}
+{% block titulo %}{{ animal.nome }}{% endblock %}
+
+{% block conteudo %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-0">{{ animal.nome }}</h1>
+    <span class="text-muted">{{ animal.get_porte_display }} &middot; {{ animal.get_sexo_display }} &middot; {{ animal.idade }}</span>
+  </div>
+  <form method="post" action="{% url 'manual_gerar' animal.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-petcuida">Gerar manual em PDF</button>
+  </form>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white secao-titulo">Dados básicos</div>
+      <dl class="row mb-0 p-3">
+        <dt class="col-sm-5">Raça</dt><dd class="col-sm-7">{{ animal.raca|default:"Não informado" }}</dd>
+        <dt class="col-sm-5">Castrado(a)</dt><dd class="col-sm-7">{{ animal.get_castrado_display }}</dd>
+        <dt class="col-sm-5">Vacinas em dia</dt><dd class="col-sm-7">{{ animal.get_vacinado_display }}</dd>
+        <dt class="col-sm-5">Vermifugado(a)</dt><dd class="col-sm-7">{{ animal.get_vermifugado_display }}</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white secao-titulo">Comportamento</div>
+      <dl class="row mb-0 p-3">
+        <dt class="col-sm-5">Temperamento</dt><dd class="col-sm-7">{{ animal.temperamento|linebreaksbr }}</dd>
+        <dt class="col-sm-5">Com crianças</dt><dd class="col-sm-7">{{ animal.get_convive_com_criancas_display }}</dd>
+        <dt class="col-sm-5">Com outros animais</dt><dd class="col-sm-7">{{ animal.get_convive_com_outros_animais_display }}</dd>
+        <dt class="col-sm-5">Medos e gatilhos</dt><dd class="col-sm-7">{{ animal.medos_e_gatilhos|default:"Não informado"|linebreaksbr }}</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white secao-titulo">Alimentação e rotina</div>
+      <dl class="row mb-0 p-3">
+        <dt class="col-sm-5">Alimentação</dt><dd class="col-sm-7">{{ animal.tipo_alimentacao|default:"Não informado" }}</dd>
+        <dt class="col-sm-5">Refeições por dia</dt><dd class="col-sm-7">{{ animal.refeicoes_por_dia }}</dd>
+        <dt class="col-sm-5">Restrições</dt><dd class="col-sm-7">{{ animal.restricoes_alimentares|default:"Não informado"|linebreaksbr }}</dd>
+        <dt class="col-sm-5">Passeios por dia</dt><dd class="col-sm-7">{{ animal.passeios_por_dia }}</dd>
+        <dt class="col-sm-5">Rotina</dt><dd class="col-sm-7">{{ animal.rotina|default:"Não informado"|linebreaksbr }}</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white secao-titulo">Cuidados</div>
+      <dl class="row mb-0 p-3">
+        <dt class="col-sm-5">Saúde</dt><dd class="col-sm-7">{{ animal.cuidados_saude|default:"Não informado"|linebreaksbr }}</dd>
+        <dt class="col-sm-5">Outros cuidados</dt><dd class="col-sm-7">{{ animal.cuidados_gerais|default:"Não informado"|linebreaksbr }}</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mt-4">
+  <div class="card-header bg-white secao-titulo">Histórico de manuais</div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light"><tr><th>Data</th><th>Voluntário</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for manual in manuais %}
+          <tr>
+            <td>{{ manual.gerado_em|date:"d/m/Y H:i" }}</td>
+            <td>{{ manual.criado_por.get_username|default:"-" }}</td>
+            <td>
+              {% if manual.status == 'gerado' %}
+                <span class="badge text-bg-success">Gerado</span>
+              {% else %}
+                <span class="badge text-bg-danger">Erro</span>
+                <div class="small text-muted mt-1">{{ manual.mensagem_erro }}</div>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              {% if manual.status == 'gerado' %}
+                <a href="{% url 'manual_download' manual.pk %}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Abrir PDF</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-center text-muted py-4">Nenhum manual gerado para este animal.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "animais/base.html" %}
+{% block titulo %}Animais{% endblock %}
+
+{% block conteudo %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Animais</h1>
+  <a href="{% url 'animal_novo' %}" class="btn btn-petcuida">Cadastrar animal</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-12 col-md-8">
+    <input type="search" name="q" value="{{ busca }}" class="form-control"
+           placeholder="Buscar por nome ou raça" aria-label="Buscar por nome ou raça">
+  </div>
+  <div class="col-12 col-md-4 d-flex gap-2">
+    <button type="submit" class="btn btn-outline-secondary">Buscar</button>
+    {% if busca %}<a href="{% url 'animal_lista' %}" class="btn btn-link">Limpar</a>{% endif %}
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Nome</th><th>Idade</th><th>Sexo</th><th>Porte</th><th>Raça</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for animal in pagina %}
+          <tr>
+            <td><a href="{{ animal.get_absolute_url }}" class="text-decoration-none fw-semibold">{{ animal.nome }}</a></td>
+            <td>{{ animal.idade }}</td>
+            <td>{{ animal.get_sexo_display }}</td>
+            <td>{{ animal.get_porte_display }}</td>
+            <td>{{ animal.raca|default:"-" }}</td>
+            <td class="text-end"><a href="{{ animal.get_absolute_url }}" class="btn btn-sm btn-outline-secondary">Ver</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">
+            {% if busca %}Nenhum animal encontrado para "{{ busca }}".{% else %}Nenhum animal cadastrado ainda.{% endif %}
+          </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if pagina.has_other_pages %}
+<nav class="mt-3" aria-label="Paginação">
+  <ul class="pagination justify-content-center">
+    {% if pagina.has_previous %}
+      <li class="page-item"><a class="page-link" href="?q={{ busca|urlencode }}&page={{ pagina.previous_page_number }}">Anterior</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span></li>
+    {% if pagina.has_next %}
+      <li class="page-item"><a class="page-link" href="?q={{ busca|urlencode }}&page={{ pagina.next_page_number }}">Próxima</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}
